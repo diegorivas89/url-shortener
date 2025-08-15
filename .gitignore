@@ -1,3 +1,9 @@
+# Root
+node_modules
+dist
+build
+tmp
+
 # Nestjs specific
 /backend/dist
 /backend/node_modules

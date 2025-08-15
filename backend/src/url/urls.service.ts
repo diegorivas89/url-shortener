@@ -2,23 +2,23 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { nanoid } from 'nanoid';
-import { Url, UrlDocument } from './url.schema';
+import { Urls, UrlsDocument } from './urls.schema';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { UrlValidatorService } from './validators/url.validator';
 import { RedisCacheService } from './services/redis-cache.service';
 
 @Injectable()
-export class UrlService {
+export class UrlsService {
   constructor(
-    @InjectModel(Url.name) private urlModel: Model<UrlDocument>,
+    @InjectModel(Urls.name) private urlModel: Model<UrlsDocument>,
     private urlValidatorService: UrlValidatorService,
     private redisCacheService: RedisCacheService,
   ) {}
 
-  async createShortUrl(createUrlDto: CreateUrlDto): Promise<Url> {
+  async createShortUrl(createUrlDto: CreateUrlDto): Promise<Urls> {
     // Validate URL format
     const validation = this.urlValidatorService.validateUrl(createUrlDto.originalUrl);
-    
+
     if (!validation.isValid) {
       throw new BadRequestException({
         message: 'Invalid URL format',
@@ -28,9 +28,9 @@ export class UrlService {
 
     // Use normalized URL if available
     const finalUrl = validation.normalizedUrl || createUrlDto.originalUrl;
-    
+
     const shortCode = await this.generateUniqueShortCode();
-    
+
     console.log(`Generated unique shortCode: ${shortCode} for URL: ${finalUrl}`);
 
     const url = new this.urlModel({
@@ -39,51 +39,43 @@ export class UrlService {
     });
 
     const savedUrl = await url.save();
-    
+
     // Cache the newly created URL
     await this.redisCacheService.setUrlInCache(shortCode, savedUrl);
-    
+
     return savedUrl;
   }
 
-    async findByShortCode(shortCode: string): Promise<Url> {
+    async findByShortCode(shortCode: string): Promise<Urls> {
     console.log(`Searching for shortCode: ${shortCode}`);
-    
+
     // Try to get URL from cache first
     let url = await this.redisCacheService.getUrlFromCache(shortCode);
-    
+
     if (!url) {
       console.log(`Cache miss, searching database for shortCode: ${shortCode}`);
       url = await this.urlModel.findOne({ shortCode });
-      
+
       if (url) {
         console.log(`URL found in database, caching for shortCode: ${shortCode}`);
         // Cache the URL for future requests
         await this.redisCacheService.setUrlInCache(shortCode, url);
       }
     }
-    
+
     if (!url) {
       console.log(`URL not found for shortCode: ${shortCode}`);
       throw new NotFoundException('URL not found');
     }
 
-    console.log(`Found URL: ${url.originalUrl}, incrementing clicks...`);
-    
-    // Increment click count in database
-    await this.urlModel.updateOne(
-      { shortCode },
-      { $inc: { clicks: 1 } }
-    );
-    
-    // Update the cached URL with new click count
-    url.clicks += 1;
+    console.log(`Found URL: ${url.originalUrl}`);
+
     await this.redisCacheService.setUrlInCache(shortCode, url);
-    
+
     return url;
   }
 
-  async getAllUrls(): Promise<Url[]> {
+  async getAllUrls(): Promise<Urls[]> {
     return this.urlModel.find().sort({ createdAt: -1 }).exec();
   }
 

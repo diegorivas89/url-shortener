@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { createClient, RedisClientType } from 'redis';
-import { Url } from '../url.schema';
+import { Urls } from '../urls.schema';
 import { redisConfig, cacheConfig } from '../../config/redis.config';
 
 @Injectable()
@@ -56,7 +56,7 @@ export class RedisCacheService {
   /**
    * Get URL from cache by shortCode
    */
-  async getUrlFromCache(shortCode: string): Promise<Url | null> {
+  async getUrlFromCache(shortCode: string): Promise<Urls | null> {
     try {
       if (!this.isConnected) {
         this.logger.warn('Redis not connected, skipping cache');
@@ -82,7 +82,7 @@ export class RedisCacheService {
   /**
    * Store URL in cache
    */
-  async setUrlInCache(shortCode: string, url: Url): Promise<void> {
+  async setUrlInCache(shortCode: string, url: Urls): Promise<void> {
     try {
       if (!this.isConnected) {
         this.logger.warn('Redis not connected, skipping cache');

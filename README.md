@@ -165,7 +165,6 @@ The application uses a simple schema for URLs:
 {
   originalUrl: string,    // The original long URL
   shortCode: string,      // 8-character unique identifier
-  clicks: number,         // Number of times accessed
   createdAt: Date,        // Creation timestamp
   updatedAt: Date         // Last update timestamp
 }

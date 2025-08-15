@@ -8,13 +8,13 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { UrlService } from './url.service';
+import { UrlsService } from './urls.service';
 import { CreateUrlDto } from './dto/create-url.dto';
-import { Url } from './url.schema';
+import { Urls } from './urls.schema';
 
 @Controller()
-export class UrlController {
-  constructor(private readonly urlService: UrlService) {}
+export class UrlsController {
+  constructor(private readonly urlService: UrlsService) {}
 
   @Get('urls/:shortCode')
   async redirectToOriginal(
@@ -34,7 +34,7 @@ export class UrlController {
   }
 
   @Post('urls')
-  async createShortUrl(@Body() createUrlDto: CreateUrlDto): Promise<Url> {
+  async createShortUrl(@Body() createUrlDto: CreateUrlDto): Promise<Urls> {
     return this.urlService.createShortUrl(createUrlDto);
   }
 }

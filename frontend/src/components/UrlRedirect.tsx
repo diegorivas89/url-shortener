@@ -26,9 +26,6 @@ const UrlRedirect: React.FC = () => {
         
         console.log(`Found URL: ${urlData.originalUrl}, redirecting...`);
         
-        // Increment click count (this is now handled by the backend)
-        // The backend will automatically increment clicks when fetching
-        
         // Redirect to the original URL
         window.location.href = urlData.originalUrl;
         

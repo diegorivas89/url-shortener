@@ -1,18 +1,15 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
-export type UrlDocument = Url & Document;
+export type UrlsDocument = Urls & Document;
 
 @Schema({ timestamps: true })
-export class Url {
+export class Urls {
   @Prop({ required: true })
   originalUrl: string;
 
   @Prop({ required: true, unique: true })
   shortCode: string;
-
-  @Prop({ default: 0 })
-  clicks: number;
 
   @Prop()
   createdAt: Date;
@@ -21,4 +18,4 @@ export class Url {
   updatedAt: Date;
 }
 
-export const UrlSchema = SchemaFactory.createForClass(Url);
+export const UrlsSchema = SchemaFactory.createForClass(Urls);

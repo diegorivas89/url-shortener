@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UrlModule } from './url/url.module';
+import { UrlsModule } from './url/urls.module';
 
 @Module({
   imports: [
@@ -10,7 +10,7 @@ import { UrlModule } from './url/url.module';
     }),
     MongooseModule.forRoot(process.env.MONGODB_URI || 'mongodb://localhost:27017/url-shortener'),
 
-    UrlModule,
+    UrlsModule,
   ],
 })
 export class AppModule {}
