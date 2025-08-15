@@ -1,8 +1,14 @@
 # Nestjs specific
-/dist
-/node_modules
-/build
-/tmp
+/backend/dist
+/backend/node_modules
+/backend/build
+/backend/tmp
+
+# React specific
+/frontend/dist
+/frontend/node_modules
+/frontend/build
+/frontend/tmp
 
 # Logs
 logs

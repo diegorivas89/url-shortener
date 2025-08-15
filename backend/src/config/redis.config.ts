@@ -1,0 +1,17 @@
+// Redis configuration for the application
+export const redisConfig = {
+  host: process.env.REDIS_HOST || 'localhost',
+  port: parseInt(process.env.REDIS_PORT) || 6379,
+  password: process.env.REDIS_PASSWORD,
+  db: parseInt(process.env.REDIS_DB) || 0,
+  retryDelayOnFailover: 100,
+  enableReadyCheck: false,
+  maxRetriesPerRequest: 3,
+};
+
+// Cache TTL settings
+export const cacheConfig = {
+  ttl: 60 * 60 * 24 * 7, // 7 days
+  max: 1000, // Maximum number of items in cache
+  prefix: 'url:', // Cache key prefix
+};
