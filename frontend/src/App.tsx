@@ -28,7 +28,7 @@ function App() {
         originalUrl: url.trim(),
       });
 
-      const baseUrl = window.location.origin;
+      const baseUrl = 'http://localhost:3001';
       const newShortUrl = `${baseUrl}/${response.data.shortCode}`;
       setShortenedUrl(newShortUrl);
       setUrl('');
@@ -102,25 +102,29 @@ function App() {
                   )}
 
                               {shortenedUrl && (
-              <div className="mt-6 p-4 border border-success rounded-lg">
+              <div className="mt-4 p-8 border border-success rounded-lg">
                 <div className="text-center mb-3">
                   <h3 className="font-bold text-success">Your shortened URL is ready!</h3>
                 </div>
-                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                  <a
-                    href={shortenedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 text-primary hover:text-primary-hover font-mono text-sm break-all"
-                  >
-                    {shortenedUrl}
-                  </a>
-                  <button
-                    onClick={() => copyToClipboard(shortenedUrl)}
-                    className="btn btn-secondary"
-                  >
-                    {copied ? 'Copied!' : <Copy size={16} />}
-                  </button>
+                <div className="text-center mb-3">
+                  <div className="p-2">
+                    <a
+                      href={shortenedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 text-primary hover:text-primary-hover font-mono text-sm break-all"
+                    >
+                      {shortenedUrl}
+                    </a>
+                  </div>
+                  <div className="p-2">
+                    <button
+                      onClick={() => copyToClipboard(shortenedUrl)}
+                      className="btn btn-secondary btn-sm"
+                    >
+                      {copied ? 'Copied!' : <Copy size={12} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

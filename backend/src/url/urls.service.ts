@@ -1,21 +1,25 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { nanoid } from 'nanoid';
-import { Urls, UrlsDocument } from './urls.schema';
+import { Urls, UrlsDocument } from '../storage/urls.schema';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { UrlValidatorService } from './validators/url.validator';
-import { RedisCacheService } from './services/redis-cache.service';
+import { HashService } from 'src/hash/hash.service';
+import { StorageService } from 'src/storage/storage.service';
+import { UrlDto } from 'src/storage/url.dto';
 
 @Injectable()
 export class UrlsService {
+  private readonly logger = new Logger(UrlsService.name);
+
   constructor(
     @InjectModel(Urls.name) private urlModel: Model<UrlsDocument>,
     private urlValidatorService: UrlValidatorService,
-    private redisCacheService: RedisCacheService,
+    private storageService: StorageService,
+    private hashService: HashService,
   ) {}
 
-  async createShortUrl(createUrlDto: CreateUrlDto): Promise<Urls> {
+  async createShortUrl(createUrlDto: CreateUrlDto): Promise<UrlDto> {
     // Validate URL format
     const validation = this.urlValidatorService.validateUrl(createUrlDto.originalUrl);
 
@@ -27,61 +31,30 @@ export class UrlsService {
     }
 
     // Use normalized URL if available
-    const finalUrl = validation.normalizedUrl || createUrlDto.originalUrl;
+    const originalUrl = validation.normalizedUrl || createUrlDto.originalUrl;
 
     const shortCode = await this.generateUniqueShortCode();
 
-    console.log(`Generated unique shortCode: ${shortCode} for URL: ${finalUrl}`);
+    this.logger.log(`Generated unique shortCode: ${shortCode} for URL: ${originalUrl}`);
 
-    const url = new this.urlModel({
-      originalUrl: finalUrl,
-      shortCode,
-    });
-
-    const savedUrl = await url.save();
-
-    // Cache the newly created URL
-    await this.redisCacheService.setUrlInCache(shortCode, savedUrl);
-
-    return savedUrl;
-  }
-
-    async findByShortCode(shortCode: string): Promise<Urls> {
-    console.log(`Searching for shortCode: ${shortCode}`);
-
-    // Try to get URL from cache first
-    let url = await this.redisCacheService.getUrlFromCache(shortCode);
-
-    if (!url) {
-      console.log(`Cache miss, searching database for shortCode: ${shortCode}`);
-      url = await this.urlModel.findOne({ shortCode });
-
-      if (url) {
-        console.log(`URL found in database, caching for shortCode: ${shortCode}`);
-        // Cache the URL for future requests
-        await this.redisCacheService.setUrlInCache(shortCode, url);
-      }
-    }
-
-    if (!url) {
-      console.log(`URL not found for shortCode: ${shortCode}`);
-      throw new NotFoundException('URL not found');
-    }
-
-    console.log(`Found URL: ${url.originalUrl}`);
-
-    await this.redisCacheService.setUrlInCache(shortCode, url);
+    const url = await this.storageService.createUrl(originalUrl, shortCode);
 
     return url;
   }
 
-  async getAllUrls(): Promise<Urls[]> {
-    return this.urlModel.find().sort({ createdAt: -1 }).exec();
-  }
+  async findByShortCode(shortCode: string): Promise<UrlDto> {
+    this.logger.log(`Searching for shortCode: ${shortCode}`);
 
-  async shortCodeExists(shortCode: string): Promise<boolean> {
-    const existingUrl = await this.urlModel.findOne({ shortCode });
-    return !!existingUrl;
+    let url = await this.storageService.findUrlByShortCode(shortCode);
+
+    if (!url) {
+      this.logger.log(`URL not found for shortCode: ${shortCode}`);
+      throw new NotFoundException('URL not found');
+    }
+
+    this.logger.log(`Found URL: ${url.originalUrl}`);
+
+    return url;
   }
 
   async generateUniqueShortCode(): Promise<string> {
@@ -90,16 +63,16 @@ export class UrlsService {
     const maxAttempts = 10;
 
     do {
-      shortCode = nanoid(8);
+      shortCode = await this.hashService.createHash();
       attempts++;
 
-      const existingUrl = await this.urlModel.findOne({ shortCode });
+      const existingUrl = await this.storageService.findUrlByShortCode(shortCode);
 
       if (!existingUrl) {
         return shortCode;
       }
 
-      console.log(`ShortCode ${shortCode} already exists, generating new one... (attempt ${attempts})`);
+      this.logger.log(`ShortCode ${shortCode} already exists, generating new one... (attempt ${attempts})`);
 
     } while (attempts < maxAttempts);
 

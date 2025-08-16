@@ -6,26 +6,31 @@ import {
   Body,
   Res,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { UrlsService } from './urls.service';
 import { CreateUrlDto } from './dto/create-url.dto';
-import { Urls } from './urls.schema';
+import { Urls } from '../storage/urls.schema';
 
 @Controller()
 export class UrlsController {
+  private readonly logger = new Logger(UrlsController.name);
+
   constructor(private readonly urlService: UrlsService) {}
 
-  @Get('urls/:shortCode')
-  async redirectToOriginal(
+  @Get(':shortCode')
+  async redirect(
     @Param('shortCode') shortCode: string,
     @Res() res: Response,
   ) {
-    console.log(`Redirect request for shortCode: ${shortCode}`);
+    this.logger.log(`Redirect request for shortCode: ${shortCode}`);
     try {
-      return res.json(await this.urlService.findByShortCode(shortCode));
+      const url = await this.urlService.findByShortCode(shortCode);
+
+      return res.redirect(url.originalUrl);
     } catch (error) {
-      console.error(`Error redirecting: ${error.message}`);
+      this.logger.error(`Error redirecting: ${error.message}`, error);
       return res.status(HttpStatus.NOT_FOUND).json({
         message: 'URL not found',
         error: error.message,
