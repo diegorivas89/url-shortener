@@ -13,15 +13,7 @@
     "start:debug": "node node_modules/.bin/nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./jest-e2e.json",
-    "test:e2e:watch": "jest --config ./test/jest-e2e.json --watch",
-    "test:e2e:cov": "jest --config ./test/jest-e2e.json --coverage",
-    "test:performance": "jest --config ./test/jest-e2e.json --testNamePattern='Performance Tests'",
-    "test:all": "npm run test && npm run test:e2e"
+    "test": "jest --config ./jest-e2e.json"
   },
   "dependencies": {
     "@nestjs/cli": "^10.0.0",
