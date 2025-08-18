@@ -26,9 +26,7 @@ services:
       - url-shortener-network
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: diegorivas89/url-shortener-backend:latest
     container_name: url-shortener-backend
     restart: unless-stopped
     ports:
@@ -48,9 +46,7 @@ services:
       - url-shortener-network
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: diegorivas89/url-shortener-frontend:latest
     container_name: url-shortener-frontend
     restart: unless-stopped
     ports:

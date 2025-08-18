@@ -24,15 +24,14 @@ function App() {
     setShortenedUrl('');
 
     try {
-      const response = await axios.post('/urls', {
+      const baseUrl = 'http://localhost:3001';
+      const response = await axios.post(`${baseUrl}/urls`, {
         originalUrl: url.trim(),
       });
 
-      const baseUrl = 'http://localhost:3001';
       const newShortUrl = `${baseUrl}/${response.data.shortCode}`;
       setShortenedUrl(newShortUrl);
       setUrl('');
-      
     } catch (error: any) {
       setError(error.response?.data?.message || 'Error creating short URL');
     } finally {
