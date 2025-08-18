@@ -13,6 +13,9 @@ export class CacheService {
     this.initializeRedis();
   }
 
+  /**
+   * Initialize the Redis client
+   */
   private async initializeRedis() {
     try {
       this.redisClient = createClient({
@@ -55,6 +58,8 @@ export class CacheService {
 
   /**
    * Get URL from cache by shortCode
+   * @param shortCode - The short code to search for
+   * @returns The found URL
    */
   async getUrlFromCache(shortCode: string): Promise<UrlDto | null> {
     try {
@@ -65,12 +70,12 @@ export class CacheService {
 
       const cacheKey = this.generateCacheKey(shortCode);
       const cachedUrl = await this.redisClient.get(cacheKey);
-      
+
       if (cachedUrl) {
         this.logger.log(`Cache HIT for shortCode: ${shortCode}`);
         return JSON.parse(cachedUrl);
       }
-      
+
       this.logger.log(`Cache MISS for shortCode: ${shortCode}`);
       return null;
     } catch (error) {
@@ -81,6 +86,8 @@ export class CacheService {
 
   /**
    * Store URL in cache
+   * @param shortCode - The short code to store the URL for
+   * @param url - The URL to store in cache
    */
   async setUrlInCache(shortCode: string, url: UrlDto): Promise<void> {
     try {
@@ -94,97 +101,6 @@ export class CacheService {
       this.logger.log(`URL cached for shortCode: ${shortCode}`);
     } catch (error) {
       this.logger.error(`Error setting URL in cache: ${error.message}`);
-    }
-  }
-
-  /**
-   * Remove URL from cache
-   */
-  async removeUrlFromCache(shortCode: string): Promise<void> {
-    try {
-      if (!this.isConnected) {
-        this.logger.warn('Redis not connected, skipping cache');
-        return;
-      }
-
-      const cacheKey = this.generateCacheKey(shortCode);
-      await this.redisClient.del(cacheKey);
-      this.logger.log(`URL removed from cache for shortCode: ${shortCode}`);
-    } catch (error) {
-      this.logger.error(`Error removing URL from cache: ${error.message}`);
-    }
-  }
-
-  /**
-   * Clear all URL cache
-   */
-  async clearAllUrlCache(): Promise<void> {
-    try {
-      if (!this.isConnected) {
-        this.logger.warn('Redis not connected, skipping cache');
-        return;
-      }
-
-      const keys = await this.redisClient.keys(`${cacheConfig.prefix}*`);
-      if (keys.length > 0) {
-        await this.redisClient.del(keys);
-        this.logger.log(`Cleared ${keys.length} cached URLs`);
-      }
-    } catch (error) {
-      this.logger.error(`Error clearing URL cache: ${error.message}`);
-    }
-  }
-
-  /**
-   * Get cache statistics
-   */
-  async getCacheStats(): Promise<{ keys: number; memory: string }> {
-    try {
-      if (!this.isConnected) {
-        return { keys: 0, memory: 'Not connected' };
-      }
-
-      const keys = await this.redisClient.keys(`${cacheConfig.prefix}*`);
-      const info = await this.redisClient.info('memory');
-      
-      // Parse memory info to get used memory
-      const usedMemoryMatch = info.match(/used_memory_human:(\S+)/);
-      const memory = usedMemoryMatch ? usedMemoryMatch[1] : 'Unknown';
-
-      return {
-        keys: keys.length,
-        memory
-      };
-    } catch (error) {
-      this.logger.error(`Error getting cache stats: ${error.message}`);
-      return { keys: 0, memory: 'Error' };
-    }
-  }
-
-  /**
-   * Check if cache is healthy
-   */
-  async isHealthy(): Promise<boolean> {
-    try {
-      if (!this.isConnected) {
-        return false;
-      }
-      
-      await this.redisClient.ping();
-      return true;
-    } catch (error) {
-      this.logger.error(`Cache health check failed: ${error.message}`);
-      return false;
-    }
-  }
-
-  /**
-   * Gracefully close Redis connection
-   */
-  async onModuleDestroy() {
-    if (this.redisClient && this.isConnected) {
-      await this.redisClient.quit();
-      this.logger.log('Redis connection closed');
     }
   }
 }

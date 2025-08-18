@@ -14,6 +14,12 @@ export class StorageService {
     private cacheService: CacheService,
   ) {}
 
+  /**
+   * Create a URL
+   * @param originalUrl - The original URL
+   * @param shortCode - The short code to create the URL for
+   * @returns The created URL
+   */
   async createUrl(originalUrl: string, shortCode: string): Promise<UrlDto> {
     const url = new this.urlModel({
       originalUrl,
@@ -33,6 +39,11 @@ export class StorageService {
     return dto;
   }
 
+  /**
+   * Find a URL by its short code
+   * @param shortCode - The short code to search for
+   * @returns The found URL
+   */
   async findUrlByShortCode(shortCode: string): Promise<UrlDto> {
     const cachedUrlDto = await this.cacheService.getUrlFromCache(shortCode);
 

@@ -19,6 +19,11 @@ export class UrlsService {
     private hashService: HashService,
   ) {}
 
+  /**
+   * Create a short URL
+   * @param createUrlDto - The URL to create a short URL for
+   * @returns The created short URL
+   */
   async createShortUrl(createUrlDto: CreateUrlDto): Promise<UrlDto> {
     // Validate URL format
     const validation = this.urlValidatorService.validateUrl(createUrlDto.originalUrl);
@@ -42,6 +47,11 @@ export class UrlsService {
     return url;
   }
 
+  /**
+   * Find a URL by its short code
+   * @param shortCode - The short code to search for
+   * @returns The found URL
+   */
   async findByShortCode(shortCode: string): Promise<UrlDto> {
     this.logger.log(`Searching for shortCode: ${shortCode}`);
 
@@ -57,6 +67,10 @@ export class UrlsService {
     return url;
   }
 
+  /**
+   * Generate a unique short code
+   * @returns The generated short code
+   */
   async generateUniqueShortCode(): Promise<string> {
     let shortCode: string;
     let attempts = 0;

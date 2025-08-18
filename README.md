@@ -4,12 +4,25 @@ A URL shortening service built with NestJS (backend) and React (frontend), featu
 
 ## Features
 
-- **URL Shortening**: Convert long URLs to short, memorable links
-- **Click Tracking**: Monitor how many times each shortened URL is accessed
-- **Modern UI**: Beautiful, responsive React frontend with modern design
-- **Real-time Updates**: See your shortened URLs and their performance instantly
-- **Copy to Clipboard**: Easy one-click copying of shortened URLs
-- **Mobile Responsive**: Works perfectly on all devices
+Requirements
+- Build a React application that allows you enter a URL :white_check_mark:
+- When the form is submitted, return a shortened version of the URL :white_check_mark:
+- Save a record of the shortened URL to a database :white_check_mark:
+- Ensure the slug of the URL (abc123 in the screenshot above) is unique :white_check_mark:
+- When the shortened URL is accessed, redirect to the stored URL :white_check_mark:
+- If an invalid slug is accessed, display a 404 Not Found page :white_check_mark:
+- You should have a list of all URLs saved in the database :white_check_mark:
+
+Extra Credit
+- Display an error message if invalid  :white_check_mark:
+- Validate the URL provided is an actual URL  :white_check_mark:
+- Make it easy to copy the shortened URL to the clipboard  :white_check_mark:
+- Build a Docker image of your application  :white_check_mark:
+- Add support for accounts so people can view the URLs they have created
+- Allow users to modify the slug of their URL
+- Track visits to the shortened URL
+- Add rate-limiting to prevent bad-actors
+- Add a dashboard showing how popular your URLs are
 
 ## Tech Stack
 
@@ -19,7 +32,6 @@ A URL shortening service built with NestJS (backend) and React (frontend), featu
 - **Mongoose**: MongoDB object modeling for Node.js
 - **Redis**: in-memory key-value db as cache layer
 - **TypeScript**: Type-safe development
-- **Validation**: Input validation with class-validator
 
 ### Frontend
 - **React**: Modern UI library with hooks
@@ -36,8 +48,7 @@ A URL shortening service built with NestJS (backend) and React (frontend), featu
   - Body: `{ "originalUrl": "https://example.com/long-url" }`
   - Returns: URL object with shortCode
 
-- `GET /urls/:shortCode` - Redirect to original URL
-  - Automatically increments click count
+- `GET /:shortCode` - Redirect to original URL
 
 ## Prerequisites
 
@@ -45,52 +56,21 @@ A URL shortening service built with NestJS (backend) and React (frontend), featu
 - MongoDB (running locally or accessible via connection string)
 - Redis (running locally or accessible via connection string)
 - npm
+- docker
 
 ## Installation & Setup
 
-### 1. Clone and Install Dependencies
-
 ```bash
-# Install root dependencies
-npm install
-
-# Install all dependencies (backend + frontend)
-npm run install:all
-```
-
-### 2. Backend Setup
-
-```bash
-cd backend
-
-# Copy environment file
-cp env.example .env
-
-# Edit .env file with your MongoDB connection string
-# MONGODB_URI=mongodb://localhost:27017/url-shortener
-# PORT=3001
-
-# Start development server
-npm run start:dev
-```
-
-### 3. Frontend Setup
-
-```bash
-cd frontend
-
-# Start development server
-npm start
-```
-
-### 4. Run Both Services
-
-```bash
-# From root directory
-npm run dev
+# Clone this repository
+git clone git@github.com:diegorivas89/url-shortener.git
+cd url-shortener/
+# Run docker containers
+docker compose up -d
 ```
 
 This will start:
+- mongodb
+- redis
 - Backend: http://localhost:3001
 - Frontend: http://localhost:3000
 
@@ -100,89 +80,39 @@ This will start:
 2. **Enter a long URL** in the input field
 3. **Click "Shorten URL"** to generate a short link
 4. **Copy the shortened URL** using the copy button
-5. **Test the redirect** by visiting the shortened URL (e.g., http://localhost:3000/abc123)
+5. **Test the redirect** by visiting the shortened URL (e.g., http://localhost:3001/abc123)
 
-## Frontend Routes
 
-- `/` - Homepage with URL shortening form
-- `/:shortCode` - Redirects to original URL (e.g., `/abc123` → original URL)
 
-## Development
+## Considerations
 
-### Backend Development
+### App structure
+
+The application was built in three main modules, which are detailed below:
+- **url**: This module is the entry point to the backend where the REST API endpoints and the short hash anti-collision logic are defined.
+- **storage**: This module encapsulates access to the database and cache, making it transparent to the `url` module.
+- **hash**: This module encapsulates the creation of the short hash.
+
+### Scalability
+
+Although this is an initial version of a url-shortener, it can support a large number of daily requests. If the platform need to scale, the following should occur:
+- The current separation into modules can be mapped to independent microservices.
+- The hash service (CPU intensive) can be scaled as an independent microservice, which will be CPU intensive unlike the rest.
+- Since it is an application where the number of reads is much greater than the number of writes, the `url` module could be separated into 2 microservices, one for writes and one for reads.
+
+
+## 🧪 **Testing**
+
+The backend includes a complete application workflow
 
 ```bash
 cd backend
-
-# Start in development mode with auto-reload
-npm run start:dev
-
-# Build for production
-npm run build
-
-# Start production server
-npm run start:prod
-
-# Run tests
-npm test
+npm run test
 ```
 
-### Frontend Development
-
-```bash
-cd frontend
-
-# Start development server
-npm start
-
-# Build for production
-npm run build
-
-# Run tests
-npm test
-```
-
-## Environment Variables
-
-### Backend (.env)
-
-```env
-# MongoDB Connection String
-MONGODB_URI=mongodb://localhost:27017/url-shortener
-
-# Server Port
-PORT=3001
-
-# Environment
-NODE_ENV=development
-```
-
-## MongoDB Schema
-
-The application uses a simple schema for URLs:
-
-```typescript
-{
-  originalUrl: string,    // The original long URL
-  shortCode: string,      // 8-character unique identifier
-  createdAt: Date,        // Creation timestamp
-  updatedAt: Date         // Last update timestamp
-}
-```
-
-## Features in Detail
-
-### URL Shortening
-- Generates unique 8-character codes using nanoid
-- Validates input URLs
-- Prevents duplicate short codes
-
-### Click Tracking
-- Automatically increments click count on each redirect
-- Provides analytics for URL performance
-
-### User Experience
-- Real-time feedback and error handling
-- Responsive design for all devices
-- Smooth animations and transitions
-- Copy-to-clipboard functionality
+**Features**:
+- In-memory MongoDB for isolated testing
+- Comprehensive URL validation testing
+- Security testing (dangerous protocols, IP blocking)
+- Error handling validation
+- CORS testing
