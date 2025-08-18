@@ -8,5 +8,4 @@ export class HashService {
   async createHash(): Promise<string> {
     return nanoid(8);
   }
-
 }

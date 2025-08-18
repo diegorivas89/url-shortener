@@ -42,4 +42,12 @@ export class UrlsController {
   async createShortUrl(@Body() createUrlDto: CreateUrlDto): Promise<Urls> {
     return this.urlService.createShortUrl(createUrlDto);
   }
+
+  @Get('*')
+  async handleNotFound(@Res() res: Response) {
+    return res.status(HttpStatus.NOT_FOUND).json({
+      message: 'Not found',
+      error: 'Not found',
+    });
+  }
 }

@@ -4,9 +4,9 @@ import { Model } from 'mongoose';
 import { Urls, UrlsDocument } from '../storage/urls.schema';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { UrlValidatorService } from './validators/url.validator';
-import { HashService } from 'src/hash/hash.service';
-import { StorageService } from 'src/storage/storage.service';
-import { UrlDto } from 'src/storage/url.dto';
+import { StorageService } from '../storage/storage.service';
+import { HashService } from '../hash/hash.service';
+import { UrlDto } from '../storage/url.dto';
 
 @Injectable()
 export class UrlsService {
