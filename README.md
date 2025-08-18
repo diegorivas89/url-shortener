@@ -24,39 +24,9 @@ Extra Credit
 - Add rate-limiting to prevent bad-actors
 - Add a dashboard showing how popular your URLs are
 
-## Tech Stack
-
-### Backend
-- **NestJS**: Modern Node.js framework for building scalable applications
-- **MongoDB**: NoSQL database for storing URL data
-- **Mongoose**: MongoDB object modeling for Node.js
-- **Redis**: in-memory key-value db as cache layer
-- **TypeScript**: Type-safe development
-
-### Frontend
-- **React**: Modern UI library with hooks
-- **TypeScript**: Type-safe development
-- **Axios**: HTTP client for API communication
-- **Lucide React**: Beautiful, customizable icons
-- **CSS Variables**: Modern styling with CSS custom properties
-
-## API Endpoints
-
-### Backend (Port 3001)
-
-- `POST /urls` - Create a shortened URL
-  - Body: `{ "originalUrl": "https://example.com/long-url" }`
-  - Returns: URL object with shortCode
-
-- `GET /:shortCode` - Redirect to original URL
-
 ## Prerequisites
 
-- Node.js (v16 or higher)
-- MongoDB (running locally or accessible via connection string)
-- Redis (running locally or accessible via connection string)
-- npm
-- docker
+- docker desktop with composer
 
 ## Installation & Setup
 
@@ -82,6 +52,31 @@ This will start:
 4. **Copy the shortened URL** using the copy button
 5. **Test the redirect** by visiting the shortened URL (e.g., http://localhost:3001/abc123)
 
+## Tech Stack
+
+### Backend
+- **NestJS**: Modern Node.js framework for building scalable applications
+- **MongoDB**: NoSQL database for storing URL data
+- **Mongoose**: MongoDB object modeling for Node.js
+- **Redis**: in-memory key-value db as cache layer
+- **TypeScript**: Type-safe development
+
+### Frontend
+- **React**: Modern UI library with hooks
+- **TypeScript**: Type-safe development
+- **Axios**: HTTP client for API communication
+- **Lucide React**: Beautiful, customizable icons
+- **CSS Variables**: Modern styling with CSS custom properties
+
+## API Endpoints
+
+### Backend (Port 3001)
+
+- `POST /urls` - Create a shortened URL
+  - Body: `{ "originalUrl": "https://example.com/long-url" }`
+  - Returns: URL object with shortCode
+
+- `GET /:shortCode` - Redirect to original URL
 
 
 ## Considerations
